@@ -1,0 +1,40 @@
+{
+  "title": "bcfl-optimizer: Energy-Efficient and Latency-Aware Blockchain-Enabled Federated Learning for Edge Networks",
+  "description": "Reference implementation, exact branch-and-bound optimizer, PyTorch Google Speech Commands (GKWS) federated learning benchmark, and interactive visualization suite for Kushwaha et al., IEEE TCAS-II (2024).",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Kushwaha, Deepali",
+      "affiliation": "Indian Institute of Technology Kanpur"
+    },
+    {
+      "name": "Kalavadia, Manan",
+      "affiliation": "Indian Institute of Technology Kanpur"
+    },
+    {
+      "name": "Hegde, Vinayaka",
+      "affiliation": "Manipal Institute of Technology"
+    },
+    {
+      "name": "Pandey, Om Jee",
+      "affiliation": "Indian Institute of Technology (BHU) Varanasi"
+    }
+  ],
+  "keywords": [
+    "federated learning",
+    "blockchain",
+    "edge networks",
+    "device selection",
+    "energy efficiency",
+    "latency optimization",
+    "Google Speech Commands"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1109/TCSII.2023.3322340",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    }
+  ]
+}

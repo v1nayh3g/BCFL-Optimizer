@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BC-FL Fork Cliff Explorer — Interactive Edge–Miner Simulator</title>
+  <meta name="description" content="Interactive 60-fps browser explorer for Energy-Efficient and Latency-Aware Blockchain-Enabled Federated Learning (IEEE TCAS-II 2024)." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-hi: #1b2742;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --coral: #fb923c;
+      --coral-strong: #ea580c;
+      --coral-soft: rgba(234, 88, 12, 0.16);
+      --indigo: #6366f1;
+      --sky: #38bdf8;
+      --slate-bar: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #162442 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 18px;
+    }
+    h1 { font-size: clamp(1.45rem, 2.5vw, 2.05rem); font-weight: 750; letter-spacing: -0.02em; }
+    h1 span { color: var(--teal); }
+    .sub { color: var(--muted); font-size: 0.95rem; max-width: 720px; margin-top: 6px; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-link {
+      text-decoration: none; color: var(--text); font-size: 0.82rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; background: var(--surface);
+      border: 1px solid var(--border); transition: 0.15s ease;
+    }
+    .pill-link:hover { border-color: var(--teal); color: var(--teal); }
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 20px;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 10px; }
+    .ctrl-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .seg { display: inline-flex; background: var(--bg); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+    .seg button {
+      border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.85rem;
+      padding: 5px 12px; border-radius: 6px; cursor: pointer; transition: 0.15s;
+    }
+    .seg button.active { background: var(--teal); color: #042f2e; }
+    .slider-wrap { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { flex: 1; accent-color: var(--teal); cursor: pointer; height: 6px; }
+    .sd-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700;
+      font-size: 0.95rem; color: var(--teal); min-width: 92px; text-align: right;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-hi); color: var(--text);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal); }
+    .btn.primary { background: var(--teal); color: #042f2e; border-color: transparent; }
+    .btn.primary:hover { filter: brightness(1.08); color: #042f2e; }
+    .btn.danger { border-color: rgba(251, 146, 60, 0.4); color: var(--coral); }
+
+    .grid-main { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; position: relative;
+    }
+    .card-title { font-size: 0.95rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .status-chip {
+      font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--teal-soft); color: var(--teal);
+    }
+    .status-chip.warn { background: var(--coral-soft); color: var(--coral); }
+    #constellation { width: 100%; height: auto; display: block; max-height: 460px; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: rgba(11, 17, 32, 0.55); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.55rem; font-weight: 800; margin-top: 2px; }
+    .kpi-delta { font-size: 0.78rem; margin-top: 2px; color: var(--teal); font-weight: 600; }
+    .kpi-delta.bad { color: var(--coral); }
+
+    .anatomy-block { margin-bottom: 16px; }
+    .bar-track {
+      display: flex; height: 22px; border-radius: 7px; overflow: hidden;
+      background: #0f172a; border: 1px solid var(--border); margin: 8px 0;
+    }
+    .bar-seg { height: 100%; transition: width 0.25s ease; }
+    .phase-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.74rem; color: var(--muted); }
+    .phase-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+    #curve-svg { width: 100%; height: 185px; display: block; cursor: pointer; }
+    .curve-note { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    .grid-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 900px) { .grid-bottom { grid-template-columns: 1fr; } }
+    .base-row { display: grid; grid-template-columns: 138px 1fr 78px; align-items: center; gap: 10px; margin: 9px 0; font-size: 0.84rem; }
+    .base-bar-bg { height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .base-bar { height: 100%; border-radius: 999px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    #tooltip {
+      position: fixed; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+      background: #020617; border: 1px solid var(--teal); color: var(--text);
+      padding: 8px 11px; border-radius: 9px; font-size: 0.78rem; z-index: 99;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    footer {
+      margin-top: 26px; text-align: center; color: var(--muted); font-size: 0.8rem;
+      border-top: 1px solid var(--border); padding-top: 16px;
+    }
+    footer a { color: var(--teal); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>BC-FL <span>Fork Cliff</span> Explorer</h1>
+        <p class="sub">
+          Drag <strong>Selected Devices (S<sub>D</sub>)</strong> to watch how co-selecting edge devices &amp; miners prevents accidental Proof-of-Work forking from hijacking Federated Learning on Google Speech Commands.
+        </p>
+      </div>
+      <div class="links">
+        <a class="pill-link" href="https://github.com/v1nayh3g/bcfl-optimizer" target="_blank">GitHub Repo</a>
+        <a class="pill-link" href="https://huggingface.co/spaces/v1nayh3g/bcfl-optimizer" target="_blank">HF Space</a>
+        <a class="pill-link" href="https://huggingface.co/datasets/v1nayh3g/bcfl-gkws-50clients" target="_blank">HF Dataset</a>
+        <a class="pill-link" href="https://doi.org/10.1109/TCSII.2023.3322340" target="_blank">IEEE TCAS-II Paper</a>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Miners N<sub>M</sub></span>
+        <div class="seg" id="nm-seg">
+          <button data-nm="15" class="active">15</button>
+          <button data-nm="20">20</button>
+          <button data-nm="25">25</button>
+        </div>
+      </div>
+
+      <div class="slider-wrap">
+        <span class="ctrl-label">Devices S<sub>D</sub></span>
+        <input type="range" id="sd-slider" min="5" max="50" step="5" value="40" />
+        <span class="sd-readout" id="sd-readout">40 / 50</span>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="btn primary" id="btn-play">▶ Auto-Sweep</button>
+        <button class="btn" id="btn-sweet">★ Sweet Spot (40)</button>
+        <button class="btn danger" id="btn-cliff">🔥 Collapse (50)</button>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-title">
+          <span>Live Edge–Miner Constellation</span>
+          <span class="status-chip" id="status-chip">★ Sweet Spot</span>
+        </div>
+        <svg id="constellation" viewBox="-115 -115 230 230"></svg>
+        <div class="legend-row">
+          <span><i class="dot" style="background:var(--teal)"></i>Selected device (size ∝ D<sub>n</sub>)</span>
+          <span><i class="dot" style="background:#334155"></i>Dropped device</span>
+          <span><i class="dot" style="background:var(--coral)"></i>Active miner &amp; fork mesh</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Real-Time Round Telemetry</span>
+          <span class="mono" style="font-size:0.8rem;color:var(--muted)" id="miner-ratio">10 / 15 miners</span>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">Fork Multiplier (A<sub>fork</sub>)</div>
+            <div class="kpi-val" id="kpi-fork" style="color:var(--coral)">8×</div>
+            <div class="kpi-delta" id="kpi-fork-d">−66.7% vs. all 50</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Round Energy (E)</div>
+            <div class="kpi-val" id="kpi-energy" style="color:var(--coral)">94.7 J</div>
+            <div class="kpi-delta" id="kpi-energy-d">−81.6% vs. all 50</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Round Latency (T)</div>
+            <div class="kpi-val" id="kpi-latency" style="color:var(--sky)">8.32 s</div>
+            <div class="kpi-delta" id="kpi-latency-d">−62.1% vs. all 50</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">GKWS Test Accuracy</div>
+            <div class="kpi-val" id="kpi-acc" style="color:var(--teal)">65.6%</div>
+            <div class="kpi-delta" id="kpi-acc-d">F1 0.658 · −1.3 pp vs. all 50</div>
+          </div>
+        </div>
+
+        <div class="anatomy-block">
+          <div class="card-title" style="margin-bottom:4px;font-size:0.84rem">
+            <span>Where Every Joule Goes (Round Energy Anatomy)</span>
+            <span class="mono" style="font-size:0.78rem;color:var(--coral)" id="waste-pct">88% fork waste</span>
+          </div>
+          <div class="bar-track" id="anatomy-bar"></div>
+          <div class="phase-legend">
+            <span><i class="swatch" style="background:var(--teal)"></i>FL Train &amp; Upload</span>
+            <span><i class="swatch" style="background:var(--indigo)"></i>Cross-Verify</span>
+            <span><i class="swatch" style="background:var(--slate-bar)"></i>PoW &amp; Prop</span>
+            <span><i class="swatch" style="background:var(--coral-strong)"></i>Wasted Fork Rework</span>
+            <span><i class="swatch" style="background:#cbd5e1"></i>Download</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="card-title" style="margin-bottom:4px;font-size:0.84rem">
+            <span>Click Any Point: Energy Explosion vs. Accuracy Plateau</span>
+          </div>
+          <svg id="curve-svg" viewBox="0 0 460 175"></svg>
+          <div class="curve-note">Shaded band = Sweet Spot (S<sub>D</sub> = 30–40) · Teal = Accuracy (%) · Coral = Energy (J, log)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-bottom">
+      <div class="card">
+        <div class="card-title">
+          <span>Baseline Battle (Avg. Across N<sub>M</sub> ∈ {15,20,25} × S<sub>D</sub>)</span>
+          <span class="status-chip">−51% resource cost</span>
+        </div>
+        <div id="baseline-bars"></div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:10px">
+          Bars show mean relative resource cost <code>(Latency% + Energy%) / 2</code> compared to All-50-Devices (100%). Standard FL baselines ignore miner-fork coupling and trigger ~2.2× more forks.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Why This Happens (3-Second Takeaway)</span>
+          <span class="status-chip warn">Eq. (10) Forking</span>
+        </div>
+        <p style="font-size:0.88rem;color:#cbd5e1;margin-bottom:10px">
+          Every time you add devices hosted by a <strong>new miner</strong>, the miner-to-miner block propagation mesh grows quadratically. Because Proof-of-Work block arrivals follow <code>Exp(λ)</code>, longer propagation delays cause simultaneous blocks — forcing the entire FL round to restart <code>A<sub>fork</sub></code> times.
+        </p>
+        <p style="font-size:0.88rem;color:#cbd5e1;margin-bottom:12px">
+          <strong>Algorithm 1</strong> flips the order: pick the <em>minimum-fork miner coalition</em> first, then run exact branch-and-bound over their hosted edge devices. You keep 80% of the data and 98% of the accuracy while collapsing the fork cliff.
+        </p>
+        <div style="background:#0b1120;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-family:ui-monospace,monospace;font-size:0.78rem;color:var(--teal)">
+          pip install bcfl-optimizer &nbsp;&nbsp;# pure NumPy · exact branch-and-bound
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Built from verified Google Speech Commands v0.02 runs (16,000 train / 3,276 test spectrograms, 25 FedAvg rounds) ·
+      <a href="https://doi.org/10.1109/TCSII.2023.3322340" target="_blank">Kushwaha, Kalavadia, Hegde &amp; Pandey, IEEE TCAS-II (2024)</a>
+    </footer>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script>
+    let DATA = null;
+    let currentNM = "15";
+    let currentSD = 40;
+    let timer = null;
+
+    const tip = document.getElementById("tooltip");
+    const showTip = (e, html) => {
+      tip.innerHTML = html;
+      tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 14) + "px";
+      tip.style.top = Math.max(12, e.clientY - 12) + "px";
+      tip.style.opacity = 1;
+    };
+    const hideTip = () => { tip.style.opacity = 0; };
+
+    function hexPoints(cx, cy, r) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+      }
+      return pts.join(" ");
+    }
+
+    function render() {
+      const net = DATA.networks[currentNM];
+      const row = net.rows.find(r => r.s_d === currentSD);
+      const allRow = net.rows[net.rows.length - 1];
+      const selD = new Set(row.selected_devices);
+      const selM = new Set(row.selected_miners);
+      const nm = parseInt(currentNM, 10);
+
+      document.getElementById("sd-slider").value = currentSD;
+      document.getElementById("sd-readout").textContent = `${currentSD} / 50`;
+      document.getElementById("miner-ratio").textContent = `${row.num_miners} / ${nm} active miners`;
+
+      // Status badge
+      const chip = document.getElementById("status-chip");
+      if (currentSD >= 30 && currentSD <= 40) {
+        chip.textContent = "★ Sweet Spot (High Acc · Low Forks)";
+        chip.className = "status-chip";
+      } else if (currentSD >= 45) {
+        chip.textContent = "🔥 Fork Collapse Zone";
+        chip.className = "status-chip warn";
+      } else {
+        chip.textContent = "⚡ Ultra-Low Energy Regime";
+        chip.className = "status-chip";
+      }
+
+      // KPIs
+      const pct = (v, ref) => (100 * (1 - v / ref)).toFixed(1);
+      document.getElementById("kpi-fork").textContent = `${row.a_fork}×`;
+      document.getElementById("kpi-fork-d").textContent =
+        currentSD === 50 ? "Baseline (all miners active)" : `−${pct(row.a_fork, allRow.a_fork)}% vs. all 50`;
+      document.getElementById("kpi-fork-d").className = currentSD === 50 ? "kpi-delta bad" : "kpi-delta";
+
+      document.getElementById("kpi-energy").textContent = `${row.energy.toFixed(1)} J`;
+      document.getElementById("kpi-energy-d").textContent =
+        currentSD === 50 ? `Peak round burn (${allRow.a_fork}× forks)` : `−${pct(row.energy, allRow.energy)}% vs. all 50`;
+      document.getElementById("kpi-energy-d").className = currentSD === 50 ? "kpi-delta bad" : "kpi-delta";
+
+      document.getElementById("kpi-latency").textContent = `${row.latency.toFixed(2)} s`;
+      document.getElementById("kpi-latency-d").textContent =
+        currentSD === 50 ? "Slowest round (full mesh)" : `−${pct(row.latency, allRow.latency)}% vs. all 50`;
+      document.getElementById("kpi-latency-d").className = currentSD === 50 ? "kpi-delta bad" : "kpi-delta";
+
+      const accDiff = (row.accuracy - allRow.accuracy).toFixed(1);
+      document.getElementById("kpi-acc").textContent = `${row.accuracy.toFixed(1)}%`;
+      document.getElementById("kpi-acc-d").textContent =
+        `F1 ${row.macro_f1.toFixed(3)} · ${accDiff >= 0 ? "+" : ""}${accDiff} pp vs. all 50`;
+
+      // Anatomy bar
+      const a = row.anatomy;
+      const totE = Math.max(a.e_total, 1e-6);
+      const segs = [
+        { val: a.e_fl, col: "var(--teal)", name: "FL Train & Upload" },
+        { val: a.e_verify, col: "var(--indigo)", name: "Cross-Verification" },
+        { val: a.e_pow_prop, col: "var(--slate-bar)", name: "PoW & Propagation" },
+        { val: a.e_fork_waste, col: "var(--coral-strong)", name: "Wasted Fork Rework" },
+        { val: a.e_download, col: "#cbd5e1", name: "Download" },
+      ];
+      const wasteP = (100 * a.e_fork_waste / totE).toFixed(0);
+      document.getElementById("waste-pct").textContent = `${wasteP}% wasted on forks (${a.e_fork_waste.toFixed(1)} J)`;
+      document.getElementById("anatomy-bar").innerHTML = segs
+        .map(s => `<div class="bar-seg" style="width:${(100 * s.val / totE).toFixed(2)}%;background:${s.col}" title="${s.name}: ${s.val.toFixed(2)} J"></div>`)
+        .join("");
+
+      // Constellation SVG
+      const svg = document.getElementById("constellation");
+      const mPos = [];
+      for (let m = 0; m < nm; m++) {
+        const ang = (2 * Math.PI * m) / nm - Math.PI / 2;
+        mPos.push([54 * Math.cos(ang), 54 * Math.sin(ang), ang]);
+      }
+      const hostedBy = Array.from({ length: nm }, () => []);
+      net.device_miners.forEach((m, d) => hostedBy[m].push(d));
+      const dPos = new Array(50);
+      for (let m = 0; m < nm; m++) {
+        const list = hostedBy[m];
+        const k = list.length;
+        list.forEach((d, idx) => {
+          const spread = k > 1 ? ((idx / (k - 1)) - 0.5) * 0.34 : 0;
+          const ang = mPos[m][2] + spread;
+          const rad = 90 + (idx % 2) * 9;
+          dPos[d] = [rad * Math.cos(ang), rad * Math.sin(ang)];
+        });
+      }
+
+      const meshCol = row.a_fork >= 12 ? "#fb923c" : (row.a_fork >= 5 ? "#f59e0b" : "#38bdf8");
+      const meshOp = Math.min(0.55, 0.14 + 0.025 * row.a_fork).toFixed(2);
+      const parts = [];
+
+      // Inter-miner propagation mesh
+      const activeM = row.selected_miners;
+      for (let i = 0; i < activeM.length; i++) {
+        for (let j = i + 1; j < activeM.length; j++) {
+          const p1 = mPos[activeM[i]], p2 = mPos[activeM[j]];
+          parts.push(`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="${meshCol}" stroke-opacity="${meshOp}" stroke-width="0.9"/>`);
+        }
+      }
+
+      // Device-to-miner links
+      for (let d = 0; d < 50; d++) {
+        const m = net.device_miners[d];
+        const on = selD.has(d);
+        parts.push(`<line x1="${dPos[d][0].toFixed(1)}" y1="${dPos[d][1].toFixed(1)}" x2="${mPos[m][0].toFixed(1)}" y2="${mPos[m][1].toFixed(1)}" stroke="${on ? "#14b8a6" : "#334155"}" stroke-opacity="${on ? "0.75" : "0.3"}" stroke-width="${on ? "1.2" : "0.65"}"/>`);
+      }
+
+      // Edge devices
+      for (let d = 0; d < 50; d++) {
+        const on = selD.has(d);
+        const r = 2.6 + (net.device_data[d] / 650) * 3.1;
+        parts.push(`<circle class="dev-node" data-d="${d}" cx="${dPos[d][0].toFixed(1)}" cy="${dPos[d][1].toFixed(1)}" r="${r.toFixed(2)}" fill="${on ? "#14b8a6" : "#334155"}" stroke="${on ? "#f8fafc" : "#475569"}" stroke-width="${on ? "0.9" : "0.4"}"/>`);
+      }
+
+      // Miners
+      for (let m = 0; m < nm; m++) {
+        const on = selM.has(m);
+        parts.push(`<polygon class="min-node" data-m="${m}" points="${hexPoints(mPos[m][0], mPos[m][1], on ? 6.3 : 4.5)}" fill="${on ? meshCol : "#1e293b"}" stroke="${on ? "#f8fafc" : "#475569"}" stroke-width="${on ? "1.2" : "0.6"}"/>`);
+      }
+
+      svg.innerHTML = parts.join("");
+      svg.querySelectorAll(".dev-node").forEach(el => {
+        const d = parseInt(el.dataset.d, 10);
+        el.addEventListener("mousemove", e => showTip(e,
+          `<strong>Edge Device #${d}</strong> (${selD.has(d) ? '<span style="color:#14b8a6">Selected</span>' : '<span style="color:#94a3b8">Dropped</span>'})<br/>` +
+          `Miner: #${net.device_miners[d]} · Data D<sub>n</sub>: ${net.device_data[d]} samples<br/>CPU: ${net.device_ghz[d]} GHz`
+        ));
+        el.addEventListener("mouseleave", hideTip);
+      });
+      svg.querySelectorAll(".min-node").forEach(el => {
+        const m = parseInt(el.dataset.m, 10);
+        el.addEventListener("mousemove", e => showTip(e,
+          `<strong>Miner #${m}</strong> (${selM.has(m) ? '<span style="color:#fb923c">Active</span>' : '<span style="color:#94a3b8">Idle</span>'})<br/>` +
+          `Hosted devices: ${hostedBy[m].length} · Verify τ: ${net.miner_verify_ms[m]} ms`
+        ));
+        el.addEventListener("mouseleave", hideTip);
+      });
+
+      renderCurve(net.rows);
+    }
+
+    function renderCurve(rows) {
+      const svg = document.getElementById("curve-svg");
+      const W = 460, H = 175, padL = 34, padR = 34, padT = 14, padB = 26;
+      const xOf = sd => padL + ((sd - 5) / 45) * (W - padL - padR);
+      const logMin = Math.log10(Math.min(...rows.map(r => r.energy)));
+      const logMax = Math.log10(Math.max(...rows.map(r => r.energy)));
+      const yEng = e => padT + (1 - (Math.log10(e) - logMin) / (logMax - logMin + 1e-6)) * (H - padT - padB);
+      const yAcc = a => padT + (1 - (a - 35) / 38) * (H - padT - padB);
+
+      const sweetX1 = xOf(30), sweetX2 = xOf(40);
+      const engPath = rows.map((r, i) => `${i === 0 ? "M" : "L"}${xOf(r.s_d).toFixed(1)},${yEng(r.energy).toFixed(1)}`).join(" ");
+      const accPath = rows.map((r, i) => `${i === 0 ? "M" : "L"}${xOf(r.s_d).toFixed(1)},${yAcc(r.accuracy).toFixed(1)}`).join(" ");
+
+      const pts = rows.map(r => {
+        const x = xOf(r.s_d).toFixed(1);
+        const sel = r.s_d === currentSD;
+        return `
+          <g class="pt-hit" data-sd="${r.s_d}">
+            <circle cx="${x}" cy="${yEng(r.energy).toFixed(1)}" r="${sel ? 6 : 3.5}" fill="#fb923c" stroke="#0b1120" stroke-width="1.4"/>
+            <circle cx="${x}" cy="${yAcc(r.accuracy).toFixed(1)}" r="${sel ? 6 : 3.5}" fill="#14b8a6" stroke="#0b1120" stroke-width="1.4"/>
+            <text x="${x}" y="${H - 7}" text-anchor="middle" fill="${sel ? "#f8fafc" : "#64748b"}" font-size="9.5" font-weight="${sel ? "700" : "400"}">${r.s_d}</text>
+          </g>`;
+      }).join("");
+
+      const curX = xOf(currentSD).toFixed(1);
+      svg.innerHTML = `
+        <rect x="${sweetX1}" y="${padT}" width="${sweetX2 - sweetX1}" height="${H - padT - padB}" fill="rgba(254,243,199,0.09)" rx="4"/>
+        <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${H - padB}" stroke="rgba(248,250,252,0.35)" stroke-dasharray="3,3"/>
+        <path d="${engPath}" fill="none" stroke="#fb923c" stroke-width="2.2"/>
+        <path d="${accPath}" fill="none" stroke="#14b8a6" stroke-width="2.2"/>
+        <text x="${padL - 4}" y="${padT + 8}" text-anchor="end" fill="#14b8a6" font-size="9">72%</text>
+        <text x="${padL - 4}" y="${H - padB}" text-anchor="end" fill="#14b8a6" font-size="9">35%</text>
+        <text x="${W - padR + 4}" y="${padT + 8}" text-anchor="start" fill="#fb923c" font-size="9">${Math.round(rows[rows.length-1].energy)}J</text>
+        <text x="${W - padR + 4}" y="${H - padB}" text-anchor="start" fill="#fb923c" font-size="9">${rows[0].energy.toFixed(0)}J</text>
+        ${pts}
+      `;
+      svg.querySelectorAll(".pt-hit").forEach(g => {
+        g.addEventListener("click", () => {
+          stopAuto();
+          currentSD = parseInt(g.dataset.sd, 10);
+          render();
+        });
+      });
+    }
+
+    function renderBaselines() {
+      const entries = Object.entries(DATA.baselines)
+        .map(([name, m]) => ({ name, cost: 0.5 * (m.rel_latency_pct + m.rel_energy_pct), ...m }))
+        .sort((a, b) => a.cost - b.cost);
+      document.getElementById("baseline-bars").innerHTML = entries.map(e => {
+        const isProp = e.name === "Proposed";
+        return `
+          <div class="base-row">
+            <span style="font-weight:${isProp ? "700" : "500"};color:${isProp ? "var(--teal)" : "var(--text)"}">${e.name}</span>
+            <div class="base-bar-bg">
+              <div class="base-bar" style="width:${Math.min(100, e.cost * 1.9).toFixed(1)}%;background:${isProp ? "var(--teal)" : (e.name === "Random" ? "var(--coral)" : "#475569")}"></div>
+            </div>
+            <span class="mono" style="text-align:right;color:${isProp ? "var(--teal)" : "var(--muted)"};font-weight:${isProp ? "700" : "400"}">${e.cost.toFixed(0)}% cost</span>
+          </div>`;
+      }).join("");
+    }
+
+    function stopAuto() {
+      if (timer) { clearInterval(timer); timer = null; }
+      document.getElementById("btn-play").textContent = "▶ Auto-Sweep";
+    }
+
+    document.getElementById("nm-seg").addEventListener("click", e => {
+      if (e.target.tagName !== "BUTTON") return;
+      document.querySelectorAll("#nm-seg button").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      currentNM = e.target.dataset.nm;
+      render();
+    });
+    document.getElementById("sd-slider").addEventListener("input", e => {
+      stopAuto();
+      currentSD = parseInt(e.target.value, 10);
+      render();
+    });
+    document.getElementById("btn-sweet").addEventListener("click", () => { stopAuto(); currentSD = 40; render(); });
+    document.getElementById("btn-cliff").addEventListener("click", () => { stopAuto(); currentSD = 50; render(); });
+    document.getElementById("btn-play").addEventListener("click", () => {
+      if (timer) { stopAuto(); return; }
+      document.getElementById("btn-play").textContent = "⏸ Pause";
+      timer = setInterval(() => {
+        currentSD = currentSD >= 50 ? 5 : currentSD + 5;
+        render();
+      }, 950);
+    });
+
+    fetch("data.json")
+      .then(r => r.json())
+      .then(d => { DATA = d; renderBaselines(); render(); });
+  </script>
+</body>
+</html>

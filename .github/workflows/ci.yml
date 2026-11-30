@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[test]" scipy scikit-learn matplotlib Pillow
+      - name: Run optimizer, cost-model, and experiment tests
+        run: |
+          python -m pytest -v
+      - name: Run fast end-to-end smoke test
+        run: |
+          python experiments/run.py --exp all --fast --output /tmp/smoke_results.json
