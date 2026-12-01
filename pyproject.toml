@@ -42,7 +42,7 @@ space = ["gradio>=4.0", "plotly>=5.18"]
 hf = ["datasets>=2.18", "huggingface-hub>=0.22"]
 
 [project.urls]
-Repository = "https://github.com/v1nayh3g/bcfl-optimizer"
+Repository = "https://github.com/v1nayh3g/BCFL-Optimizer"
 Paper = "https://doi.org/10.1109/TCSII.2023.3322340"
 
 [tool.setuptools.packages.find]

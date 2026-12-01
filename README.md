@@ -1,8 +1,8 @@
 # bcfl-optimizer
 
-[![CI](https://github.com/v1nayh3g/bcfl-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/v1nayh3g/bcfl-optimizer/actions/workflows/ci.yml)
+[![CI](https://github.com/v1nayh3g/BCFL-Optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/v1nayh3g/BCFL-Optimizer/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/bcfl-optimizer?color=0D9488)](https://pypi.org/project/bcfl-optimizer/)
-[![Live Browser Explorer](https://img.shields.io/badge/Live%20Explorer-GitHub%20Pages-fbbf24)](https://v1nayh3g.github.io/bcfl-optimizer/)
+[![Live Browser Explorer](https://img.shields.io/badge/Live%20Explorer-GitHub%20Pages-fbbf24)](https://v1nayh3g.github.io/BCFL-Optimizer/)
 [![HF Space](https://img.shields.io/badge/🤗%20Space-Live%20Simulator-38bdf8)](https://huggingface.co/spaces/v1nayh3g/bcfl-optimizer)
 [![HF Dataset](https://img.shields.io/badge/🤗%20Dataset-bcfl--gkws--50clients-14b8a6)](https://huggingface.co/datasets/v1nayh3g/bcfl-gkws-50clients)
 [![Paper](https://img.shields.io/badge/IEEE%20TCAS--II-10.1109%2FTCSII.2023.3322340-1E293B)](https://doi.org/10.1109/TCSII.2023.3322340)
@@ -12,7 +12,7 @@
 
 Adding a blockchain to Federated Learning removes the central-server single point of failure, **but accidental forking wastes up to 96% of every round's energy** unless you co-select edge devices *and* their miners. Picking the optimal 80% of devices cuts forks by **66.7%** and energy by **81.6%** for only a **1.3 pp** accuracy delta.
 
-- **Try it live in your browser (60 fps, zero install):** [GitHub Pages Explorer](https://v1nayh3g.github.io/bcfl-optimizer/) or [Hugging Face Space](https://huggingface.co/spaces/v1nayh3g/bcfl-optimizer)
+- **Try it live in your browser (60 fps, zero install):** [GitHub Pages Explorer](https://v1nayh3g.github.io/BCFL-Optimizer/) or [Hugging Face Space](https://huggingface.co/spaces/v1nayh3g/bcfl-optimizer)
 - **Download the 50-client GKWS federated dataset:** [`v1nayh3g/bcfl-gkws-50clients`](https://huggingface.co/datasets/v1nayh3g/bcfl-gkws-50clients)
 - **Install the NumPy-only optimizer:** `pip install bcfl-optimizer`
 
